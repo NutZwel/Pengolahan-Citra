@@ -271,14 +271,31 @@ with tab1:
         mode_tampilan = st.radio(
             "Pilih Mode Tampilan Visual:",
             [
+                "📊 Detail Rinci 6 Tahap Sesuai Alur Proses",
                 "📄 Efek CamScanner (Latar Putih, Teks Hitam)",
                 "Komparasi Asli vs Bounding Box",
-                "Detail Rinci 6 Tahap Pipeline Proposal",
             ],
             horizontal=True,
         )
 
-        if mode_tampilan == "📄 Efek CamScanner (Latar Putih, Teks Hitam)":
+        if mode_tampilan == "📊 Detail Rinci 6 Tahap Sesuai Alur Proses":
+            row1_col1, row1_col2, row1_col3 = st.columns(3)
+            with row1_col1:
+                st.image(cv2.cvtColor(hasil.original_bgr, cv2.COLOR_BGR2RGB), caption="1. Citra Asli Dokumen", use_container_width=True)
+            with row1_col2:
+                st.image(hasil.denoised, caption="2. Preprocessing (Grayscale + Blur)", use_container_width=True)
+            with row1_col3:
+                st.image(hasil.binary_mask, caption="3. Adaptive Thresholding (Pemisahan Latar)", use_container_width=True)
+
+            row2_col1, row2_col2, row2_col3 = st.columns(3)
+            with row2_col1:
+                st.image(hasil.block_mask, caption="4. Operasi Morfologi (Opening & Closing)", use_container_width=True)
+            with row2_col2:
+                st.image(cv2.cvtColor(hasil.annotated_image, cv2.COLOR_BGR2RGB), caption=f"5. Deteksi Bounding Box ({len(hasil.regions)} Objek)", use_container_width=True)
+            with row2_col3:
+                st.image(hasil.camscanner_bw, caption="6. Hasil Dokumen Bersih (CamScanner B/W)", use_container_width=True)
+
+        elif mode_tampilan == "📄 Efek CamScanner (Latar Putih, Teks Hitam)":
             col_cs1, col_cs2, col_cs3 = st.columns(3)
             with col_cs1:
                 st.image(
@@ -299,7 +316,7 @@ with tab1:
                     use_container_width=True,
                 )
 
-        elif mode_tampilan == "Komparasi Asli vs Bounding Box":
+        else:
             col_v1, col_v2 = st.columns(2)
             with col_v1:
                 st.image(
@@ -313,23 +330,6 @@ with tab1:
                     caption=f"Hasil Penandaan Objek ({len(hasil.regions)} region)",
                     use_container_width=True,
                 )
-
-        else:
-            row1_col1, row1_col2, row1_col3 = st.columns(3)
-            with row1_col1:
-                st.image(cv2.cvtColor(hasil.original_bgr, cv2.COLOR_BGR2RGB), caption="1. Citra Asli Dokumen", use_container_width=True)
-            with row1_col2:
-                st.image(hasil.denoised, caption="2. Preprocessing (Grayscale + Blur)", use_container_width=True)
-            with row1_col3:
-                st.image(hasil.binary_mask, caption="3. Adaptive Thresholding (Pemisahan Latar)", use_container_width=True)
-
-            row2_col1, row2_col2, row2_col3 = st.columns(3)
-            with row2_col1:
-                st.image(hasil.cleaned_mask, caption="4. Opening (Pembersihan Bintik Derau)", use_container_width=True)
-            with row2_col2:
-                st.image(hasil.camscanner_bw, caption="5. Hasil CamScanner (Latar Putih, Teks Hitam)", use_container_width=True)
-            with row2_col3:
-                st.image(cv2.cvtColor(hasil.annotated_image, cv2.COLOR_BGR2RGB), caption="6. Penandaan Bounding Box Objek", use_container_width=True)
 
         # Bagian Ekspor dan Unduhan
         st.markdown("---")
@@ -350,15 +350,6 @@ with tab1:
                 label="📥 Unduh Citra Bounding Box (PNG)",
                 data=to_image_bytes(hasil.annotated_image, is_bgr=True),
                 file_name=f"bounding_box_{nama_berkas_aktif}.png",
-                mime="image/png",
-                use_container_width=True,
-            )
-
-        with d_col2:
-            st.download_button(
-                label="📥 Unduh Mask Biner Bersih (PNG)",
-                data=to_image_bytes(hasil.cleaned_mask, is_bgr=False),
-                file_name=f"mask_biner_{nama_berkas_aktif}.png",
                 mime="image/png",
                 use_container_width=True,
             )
