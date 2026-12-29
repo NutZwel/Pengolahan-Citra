@@ -338,9 +338,9 @@ class DocumentSegmentationModel:
             (axes[0, 0], rgb_ori, "1. Citra Asli Dokumen", None),
             (axes[0, 1], result.denoised, "2. Preprocessing (Grayscale + Gaussian Blur)", "gray"),
             (axes[0, 2], result.binary_mask, "3. Adaptive Thresholding (Pemisahan Latar)", "gray"),
-            (axes[1, 0], result.cleaned_mask, "4. Opening (Pembersihan Derau Bintik)", "gray"),
-            (axes[1, 1], result.camscanner_bw, "5. Hasil CamScanner (Latar Putih, Teks Hitam)", "gray"),
-            (axes[1, 2], rgb_ann, f"6. Penandaan Bounding Box ({len(result.regions)} objek)", None),
+            (axes[1, 0], result.block_mask, "4. Operasi Morfologi (Opening & Closing)", "gray"),
+            (axes[1, 1], rgb_ann, f"5. Deteksi Bounding Box ({len(result.regions)} Objek)", None),
+            (axes[1, 2], result.camscanner_bw, "6. Hasil Dokumen Bersih CamScanner", "gray"),
         ]
 
         for ax, data, title, cmap in panels:
